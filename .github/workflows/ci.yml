@@ -9,9 +9,6 @@ concurrency:
   group: ${{ github.ref_name }}-${{ github.workflow }}
   cancel-in-progress: true
 
-env:
-  BUNDLE_WITHOUT: "console:journald:libvirt:test"
-
 jobs:
   test:
     name: "Rubocop test ${{ matrix.repo }} with theforeman-rubocop"
@@ -38,12 +35,24 @@ jobs:
           ruby-version: '3.0'
           bundler-cache: false
 
-      - name: Configure local dependencies
+      - name: Install shared RuboCop dependencies
+        run: |
+          cat > "${RUNNER_TEMP}/Gemfile" <<RUBY
+          source 'https://rubygems.org'
+          gem 'theforeman-rubocop', path: '${GITHUB_WORKSPACE}', require: false
+          RUBY
+          echo "BUNDLE_GEMFILE=${RUNNER_TEMP}/Gemfile" >> "${GITHUB_ENV}"
+          BUNDLE_GEMFILE="${RUNNER_TEMP}/Gemfile" bundle install
+
+      - name: Check gettext interpolation
         working-directory: to-test
         run: |
-          rm -rf bundler.d/test.rb
-          echo "gemspec name: 'theforeman-rubocop', path: '${GITHUB_WORKSPACE}'" >> Gemfile
-          bundle install
+          cat > .rubocop-gettext.yml <<'YAML'
+          inherit_from: .rubocop.yml
+          inherit_gem:
+            theforeman-rubocop: rules/gettext.yml
+          YAML
+          bundle exec rubocop --config .rubocop-gettext.yml --only I18n/GetText/DecorateStringFormattingUsingInterpolation
 
       - name: Run RuboCop
         working-directory: to-test

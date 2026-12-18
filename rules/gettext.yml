@@ -1,0 +1,17 @@
+plugins:
+  - rubocop-i18n
+
+I18n/GetText:
+  Enabled: true
+
+I18n/GetText/DecorateString:
+  Enabled: false
+
+I18n/GetText/DecorateFunctionMessage:
+  Enabled: false
+
+I18n/GetText/DecorateStringFormattingUsingInterpolation:
+  Enabled: true
+
+I18n/GetText/DecorateStringFormattingUsingPercent:
+  Enabled: false

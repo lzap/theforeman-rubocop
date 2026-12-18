@@ -58,6 +58,19 @@ inherit_gem:
     - strictest.yml
 ```
 
+### Literal gettext messages
+
+Projects that use gettext can enable `I18n/GetText/DecorateStringFormattingUsingInterpolation` from `rubocop-i18n` by inheriting `rules/gettext.yml` alongside their regular shared config:
+
+```yaml
+inherit_gem:
+  theforeman-rubocop:
+    - lenient.yml
+    - rules/gettext.yml
+```
+
+The cop flags Ruby interpolation inside gettext calls. Keep message templates literal so extraction can find them, and fill their placeholders after translation.
+
 ### Choose just some cops
 
 Cops are splited in categories for your convenience, so you can opt-out some cops.
